@@ -1,0 +1,14 @@
+[Unit]
+Description=Telegram Server & Minecraft Monitor Bot
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/tg_monitor_bot
+ExecStart=/opt/tg_monitor_bot/venv/bin/python3 /opt/tg_monitor_bot/bot.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

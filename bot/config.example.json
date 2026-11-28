@@ -1,0 +1,25 @@
+{
+  "_comment_bot": "Telegram bot token from @BotFather",
+  "bot_token": "1234567890:ABCdefGhIJKlmNoPQRsTUVwxyZ",
+
+  "_comment_admin": "Your numeric Telegram User ID (get it from @userinfobot)",
+  "admin_id": 123456789,
+
+  "_comment_agent_token": "Secret token to authenticate mc_agent events",
+  "agent_token": "replace_with_a_secure_random_string",
+
+  "_comment_agent_port": "Port on which bot listens for mc_agent HTTP events",
+  "agent_port": 8089,
+
+  "_comment_mc_v4": "Host/domain for IPv4 connection (e.g. through FRP or direct)",
+  "mc_v4_host": "mc.example.com",
+
+  "_comment_mc_v6": "Host/domain for direct IPv6 connection",
+  "mc_v6_host": "v6.mc.example.com",
+
+  "_comment_mc_port": "Minecraft server port",
+  "mc_port": 25565,
+
+  "_comment_interval": "Periodic check interval in seconds",
+  "check_interval_seconds": 30
+}

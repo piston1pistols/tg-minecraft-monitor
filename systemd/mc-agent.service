@@ -1,0 +1,14 @@
+[Unit]
+Description=Minecraft Host Monitor Agent
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/mc-agent
+ExecStart=/opt/mc-agent/venv/bin/python3 /opt/mc-agent/mc_agent.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,6 @@
+{
+  "server_url": "http://YOUR_VPS_IP_OR_DOMAIN:8089",
+  "agent_token": "replace_with_same_token_from_bot_config",
+  "log_path": "",
+  "heartbeat_interval": 15
+}
