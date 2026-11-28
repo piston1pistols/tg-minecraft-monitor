@@ -127,6 +127,19 @@ def get_global_timeline(limit=30) -> list:
     # Return last 'limit' events
     return all_events[-limit:]
 
+def clear_players_history():
+    global PLAYERS_HISTORY
+    PLAYERS_HISTORY = {}
+    save_players_history()
+
+def delete_player_history(player_name: str) -> bool:
+    global PLAYERS_HISTORY
+    if player_name in PLAYERS_HISTORY:
+        del PLAYERS_HISTORY[player_name]
+        save_players_history()
+        return True
+    return False
+
 def update_host_metrics(payload: dict):
     global HOST_METRICS
     now = time.time()

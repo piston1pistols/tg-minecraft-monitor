@@ -32,7 +32,9 @@ from monitor import (
     record_player_action,
     get_players_summary,
     get_player_dossier,
-    get_global_timeline
+    get_global_timeline,
+    clear_players_history,
+    delete_player_history
 )
 
 # Setup logging
@@ -223,6 +225,9 @@ async def cmd_players_list(event: Message | CallbackQuery):
             InlineKeyboardButton(text="📜 Общая лента", callback_data="view_timeline"),
             InlineKeyboardButton(text="🔄 Обновить", callback_data="view_players")
         ])
+        buttons.append([
+            InlineKeyboardButton(text="🗑️ Очистить список игроков", callback_data="confirm_clear_players")
+        ])
         kb = InlineKeyboardMarkup(inline_keyboard=buttons)
 
     if isinstance(event, CallbackQuery):
@@ -233,6 +238,34 @@ async def cmd_players_list(event: Message | CallbackQuery):
         await event.answer("Список игроков обновлен")
     else:
         await event.answer(text, parse_mode=ParseMode.HTML, reply_markup=kb)
+
+@router.callback_query(F.data == "confirm_clear_players")
+async def handle_confirm_clear(call: CallbackQuery):
+    if not is_admin(call.from_user.id):
+        return
+    text = (
+        "<b>⚠️ ПОДТВЕРЖДЕНИЕ ОЧИСТКИ</b>\n"
+        "────────────────────────\n\n"
+        "Вы действительно хотите <b>полностью удалить</b> всех игроков из базы и очистить всю историю действий?\n\n"
+        "Это действие необратимо."
+    )
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="✅ Да, очистить всё", callback_data="do_clear_players")],
+        [InlineKeyboardButton(text="❌ Отмена", callback_data="view_players")]
+    ])
+    try:
+        await call.message.edit_text(text, parse_mode=ParseMode.HTML, reply_markup=kb)
+    except TelegramBadRequest:
+        pass
+    await call.answer()
+
+@router.callback_query(F.data == "do_clear_players")
+async def handle_do_clear(call: CallbackQuery):
+    if not is_admin(call.from_user.id):
+        return
+    clear_players_history()
+    await call.answer("✅ Вся история игроков успешно очищена!", show_alert=True)
+    await cmd_players_list(call)
 
 @router.callback_query(F.data.startswith("player:"))
 async def handle_player_dossier(call: CallbackQuery):
@@ -278,6 +311,7 @@ async def handle_player_dossier(call: CallbackQuery):
 
     kb = InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text="🔄 Обновить", callback_data=f"player:{player_name}")],
+        [InlineKeyboardButton(text="🗑️ Удалить игрока из базы", callback_data=f"del_player:{player_name}")],
         [InlineKeyboardButton(text="🔙 Назад к списку игроков", callback_data="view_players")]
     ])
 
@@ -286,6 +320,18 @@ async def handle_player_dossier(call: CallbackQuery):
     except TelegramBadRequest:
         pass
     await call.answer()
+
+@router.callback_query(F.data.startswith("del_player:"))
+async def handle_del_single_player(call: CallbackQuery):
+    if not is_admin(call.from_user.id):
+        return
+    player_name = call.data.split(":", 1)[1]
+    ok = delete_player_history(player_name)
+    if ok:
+        await call.answer(f"Игрок {player_name} удален из базы!", show_alert=True)
+    else:
+        await call.answer("Игрок не найден", show_alert=True)
+    await cmd_players_list(call)
 
 @router.callback_query(F.data == "view_timeline")
 async def handle_timeline(call: CallbackQuery):
@@ -353,7 +399,7 @@ async def cmd_host(event: Message | CallbackQuery):
             "Агент мониторинга на твоем Ubuntu Server 24 еще не подключился или выключен.\n\n"
             "<b>🚀 Как установить агент на Ubuntu Server в 1 команду:</b>\n"
             "Зайди в терминал своего сервера с Майнкрафтом и выполни:\n"
-            "<code>curl -sSL http://YOUR_SERVER_IP:8089/install.sh | sudo bash</code>\n\n"
+            "<code>curl -sSL http://130.162.249.86:8089/install.sh | sudo bash</code>\n\n"
             "После этого данные о процессоре, ОЗУ и логах появятся здесь автоматически!"
         )
         kb = get_refresh_keyboard("view_host")
